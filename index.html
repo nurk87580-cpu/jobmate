@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JobMate - Job Ready Tools</title>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f4f6f8;
+    color:#222;
+    transition:.3s;
+}
+
+body.dark{
+    background:#121212;
+    color:#eee;
+}
+
+header{
+    background:#111827;
+    color:white;
+    padding:25px 15px;
+    text-align:center;
+}
+
+nav{
+    background:#1f2937;
+    padding:12px;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+nav button{
+    margin:4px;
+    padding:9px 14px;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+}
+
+.hero{
+    text-align:center;
+    padding:25px 10px;
+}
+
+.hero h2{
+    font-size:30px;
+}
+
+.search{
+    width:100%;
+    max-width:600px;
+    padding:14px;
+    border-radius:10px;
+    border:1px solid #bbb;
+}
+
+.tools{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:18px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    box-shadow:0 3px 12px rgba(0,0,0,.12);
+}
+
+.dark .card{
+    background:#1f1f1f;
+}
+
+input,textarea,select{
+    width:100%;
+    padding:11px;
+    margin:6px 0;
+    border:1px solid #bbb;
+    border-radius:8px;
+}
+
+button{
+    background:#111827;
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:11px 16px;
+    cursor:pointer;
+    margin:4px;
+}
+
+button:hover{
+    opacity:.85;
+}
+
+.result{
+    margin-top:12px;
+    font-weight:bold;
+}
+
+.hidden{
+    display:none;
+}
+
+.resume{
+    background:white;
+    color:#111;
+    padding:25px;
+    margin-top:15px;
+    border:1px solid #ddd;
+}
+
+.dark .resume{
+    background:white;
+    color:#111;
+}
+
+footer{
+    margin-top:30px;
+    padding:25px;
+    background:#111827;
+    color:white;
+    text-align:center;
+}
+
+.notice{
+    padding:12px;
+    border-radius:8px;
+    background:#fff3cd;
+    color:#664d03;
+    margin:10px 0;
+}
+
+.dark .notice{
+    background:#3d3515;
+    color:#ffe69c;
+}
+
+@media print{
+    body *{
+        visibility:hidden;
+    }
+
+    #resumeOutput,#resumeOutput *{
+        visibility:visible;
+    }
+
+    #resumeOutput{
+        position:absolute;
+        left:0;
+        top:0;
+        width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🚀 JobMate</h1>
+    <p>Everything you need to get Job Ready</p>
+</header>
+
+<nav>
+    <button onclick="showHome()">Home</button>
+    <button onclick="showSection('resumeSection')">Resume</button>
+    <button onclick="showSection('interviewSection')">Interview</button>
+    <button onclick="showSection('typingSection')">Typing</button>
+    <button onclick="showSection('toolsSection')">Calculators</button>
+    <button onclick="showSection('premiumSection')">Premium</button>
+    <button onclick="toggleDark()">🌙</button>
+</nav>
+
+<div class="container">
+
+<div class="hero" id="homeSection">
+    <h2>🎯 Get Job Ready</h2>
+    <p>Create your resume, practice interviews and improve your skills.</p>
+
+    <input
+        class="search"
+        id="searchBox"
+        onkeyup="searchTools()"
+        placeholder="Search tools..."
+    >
+</div>
+
+
+<!-- MAIN TOOLS -->
+
+<div class="tools">
+
+<div class="card searchable">
+<h2>📄 Resume Maker</h2>
+<p>Create a simple professional resume.</p>
+<button onclick="showSection('resumeSection')">
+Open Resume Maker
+</button>
+</div>
+
+<div class="card searchable">
+<h2>🎤 Interview Practice</h2>
+<p>Practice common job interview questions.</p>
+<button onclick="showSection('interviewSection')">
+Start Practice
+</button>
+</div>
+
+<div class="card searchable">
+<h2>⌨️ Typing Test</h2>
+<p>Test your typing speed.</p>
+<button onclick="showSection('typingSection')">
+Start Typing
+</button>
+</div>
+
+<div class="card searchable">
+<h2>🎯 Job Readiness</h2>
+<p>Check your basic job preparation score.</p>
+<button onclick="jobScore()">
+Check Score
+</button>
+<p id="jobScoreResult"></p>
+</div>
+
+<div class="card searchable">
+<h2>⭐ Premium</h2>
+<p>Professional templates and extra resources.</p>
+<button onclick="showSection('premiumSection')">
+View Premium
+</button>
+</div>
+
+</div>
+
+
+<!-- RESUME -->
+
+<section id="resumeSection" class="hidden">
+
+<h2>📄 Resume Maker</h2>
+
+<div class="card">
+
+<input id="rName" placeholder="Full Name">
+<input id="rPhone" placeholder="Mobile Number">
+<input id="rEmail" placeholder="Email">
+<input id="rCity" placeholder="City">
+
+<input id="rEducation" placeholder="Education">
+<input id="rSkills" placeholder="Skills">
+<input id="rExperience" placeholder="Experience">
+
+<textarea id="rSummary" placeholder="Professional Summary"></textarea>
+
+<button onclick="createResume()">Create Resume</button>
+<button onclick="window.print()">🖨️ Save / Print Resume</button>
+
+<div id="resumeOutput"></div>
+
+</div>
+
+</section>
+
+
+<!-- INTERVIEW -->
+
+<section id="interviewSection" class="hidden">
+
+<h2>🎤 Interview Practice</h2>
+
+<div class="card">
+
+<select id="jobType" onchange="loadQuestion()">
+<option value="fresher">Fresher</option>
+<option value="data">Data Entry Operator</option>
+<option value="telecaller">Telecaller</option>
+<option value="receptionist">Receptionist</option>
+</select>
+
+<h3 id="question"></h3>
+
+<textarea
+id="answer"
+placeholder="Write your answer here..."
+></textarea>
+
+<button onclick="showSample()">Show Sample Answer</button>
+<button onclick="nextQuestion()">Next Question</button>
+
+<p id="sample"></p>
+
+</div>
+
+</section>
+
+
+<!-- TYPING -->
+
+<section id="typingSection" class="hidden">
+
+<h2>⌨️ Typing Practice</h2>
+
+<div class="card">
+
+<p id="typingText">
+The quick brown fox jumps over the lazy dog.
+</p>
+
+<textarea
+id="typingInput"
+placeholder="Type the sentence above..."
+></textarea>
+
+<button onclick="checkTyping()">Check Result</button>
+
+<p id="typingResult"></p>
+
+</div>
+
+</section>
+
+
+<!-- CALCULATORS -->
+
+<section id="toolsSection" class="hidden">
+
+<h2>🧮 Free Calculators</h2>
+
+<div class="tools">
+
+<div class="card">
+<h3>Percentage Calculator</h3>
+
+<input type="number" id="obtained" placeholder="Obtained Marks">
+<input type="number" id="total" placeholder="Total Marks">
+
+<button onclick="percentage()">Calculate</button>
+
+<p id="percentageResult" class="result"></p>
+</div>
+
+
+<div class="card">
+<h3>🎂 Age Calculator</h3>
+
+<input type="date" id="dob">
+
+<button onclick="calculateAge()">Calculate Age</button>
+
+<p id="ageResult" class="result"></p>
+</div>
+
+
+<div class="card">
+<h3>💰 Salary Calculator</h3>
+
+<input type="number" id="monthlySalary" placeholder="Monthly Salary">
+
+<button onclick="calculateSalary()">Calculate</button>
+
+<p id="salaryResult" class="result"></p>
+</div>
+
+</div>
+
+</section>
+
+
+<!-- PREMIUM -->
+
+<section id="premiumSection" class="hidden">
+
+<h2>⭐ JobMate Premium</h2>
+
+<div class="card">
+
+<h3>Professional Job Pack</h3>
+
+<p>Premium section for professional resume templates and extra job resources.</p>
+
+<h2>₹29</h2>
+
+<div class="notice">
+Real payment is not activated yet. Connect your own verified payment link here.
+</div>
+
+<button onclick="openPayment()">
+💳 Buy Premium
+</button>
+
+<p id="paymentMessage"></p>
+
+</div>
+
+</section>
+
+
+<!-- ABOUT -->
+
+<section class="card" style="margin-top:25px">
+
+<h2>ℹ️ About JobMate</h2>
+
+<p>
+JobMate is a simple job-preparation platform designed to help
+students, freshers and job seekers prepare for employment.
+</p>
+
+<h2>🔐 Privacy</h2>
+
+<p>
+Do not enter passwords, OTPs, bank PINs or other sensitive information.
+</p>
+
+<h2>📩 Contact</h2>
+
+<p>
+For support, add your official contact email before publishing.
+</p>
+
+</section>
+
+</div>
+
+
+<footer>
+<p>© 2026 JobMate</p>
+<p>Made for Students & Job Seekers</p>
+</footer>
+
+
+<script>
+
+/* DARK MODE */
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+localStorage.setItem(
+"darkMode",
+document.body.classList.contains("dark")
+);
+
+}
+
+if(localStorage.getItem("darkMode")==="true"){
+document.body.classList.add("dark");
+}
+
+
+/* NAVIGATION */
+
+function showSection(id){
+
+let sections=[
+"resumeSection",
+"interviewSection",
+"typingSection",
+"toolsSection",
+"premiumSection"
+];
+
+sections.forEach(function(section){
+document.getElementById(section).classList.add("hidden");
+});
+
+document.getElementById(id).classList.remove("hidden");
+
+window.scrollTo({
+top:0,
+behavior:"smooth"
+});
+
+}
+
+
+function showHome(){
+
+let sections=[
+"resumeSection",
+"interviewSection",
+"typingSection",
+"toolsSection",
+"premiumSection"
+];
+
+sections.forEach(function(section){
+document.getElementById(section).classList.add("hidden");
+});
+
+document.getElementById("homeSection").scrollIntoView({
+behavior:"smooth"
+});
+
+}
+
+
+/* SEARCH */
+
+function searchTools(){
+
+let value=document
+.getElementById("searchBox")
+.value
+.toLowerCase();
+
+document.querySelectorAll(".searchable")
+.forEach(function(card){
+
+if(card.innerText.toLowerCase().includes(value)){
+card.style.display="";
+}else{
+card.style.display="none";
+}
+
+});
+
+}
+
+
+/* PERCENTAGE */
+
+function percentage(){
+
+let obtained=Number(
+document.getElementById("obtained").value
+);
+
+let total=Number(
+document.getElementById("total").value
+);
+
+if(total<=0){
+
+document.getElementById("percentageResult").innerText=
+"Please enter valid marks.";
+
+return;
+}
+
+let result=(obtained/total)*100;
+
+document.getElementById("percentageResult").innerText=
+"Your Percentage: "+result.toFixed(2)+"%";
+
+}
+
+
+/* AGE */
+
+function calculateAge(){
+
+let value=document.getElementById("dob").value;
+
+if(!value){
+
+document.getElementById("ageResult").innerText=
+"Please select your date of birth.";
+
+return;
+
+}
+
+let birth=new Date(value);
+let today=new Date();
+
+let age=today.getFullYear()-birth.getFullYear();
+
+let month=today.getMonth()-birth.getMonth();
+
+if(
+month<0 ||
+(month===0 && today.getDate()<birth.getDate())
+){
+age--;
+}
+
+document.getElementById("ageResult").innerText=
+"Your Age: "+age+" years";
+
+}
+
+
+/* SALARY */
+
+function calculateSalary(){
+
+let monthly=Number(
+document.getElementById("monthlySalary").value
+);
+
+if(monthly<=0){
+
+document.getElementById("salaryResult").innerText=
+"Please enter salary.";
+
+return;
+
+}
+
+let yearly=monthly*12;
+
+document.getElementById("salaryResult").innerText=
+"Yearly Salary: ₹"+
+yearly.toLocaleString("en-IN");
+
+}
+
+
+/* RESUME */
+
+function createResume(){
+
+let name=document.getElementById("rName").value;
+let phone=document.getElementById("rPhone").value;
+let email=document.getElementById("rEmail").value;
+let city=document.getElementById("rCity").value;
+let education=document.getElementById("rEducation").value;
+let skills=document.getElementById("rSkills").value;
+let experience=document.getElementById("rExperience").value;
+let summary=document.getElementById("rSummary").value;
+
+if(!name){
+
+alert("Please enter your name.");
+return;
+
+}
+
+document.getElementById("resumeOutput").innerHTML=`
+
+<div class="resume">
+
+<h1>${name}</h1>
+
+<p>${phone} | ${email} | ${city}</p>
+
+<hr>
+
+<h3>Professional Summary</h3>
+<p>${summary || "Motivated job seeker looking for an opportunity to grow professionally."}</p>
+
+<h3>Education</h3>
+<p>${education || "Not provided"}</p>
+
+<h3>Skills</h3>
+<p>${skills || "Not provided"}</p>
+
+<h3>Experience</h3>
+<p>${experience || "Fresher"}</p>
+
+</div>
+
+`;
+
+}
+
+
+/* INTERVIEW */
+
+let questions={
+
+fresher:[
+"Tell me about yourself.",
+"What are your strengths?",
+"Why should we hire you?",
+"Where do you see yourself in five years?"
+],
+
+data:[
+"What is data entry?",
+"How fast is your typing speed?",
+"How do you check data accuracy?",
+"Which computer tools can you use?"
+],
+
+telecaller:[
+"Tell me about yourself.",
+"How would you handle an angry customer?",
+"Why do you want to work in telecalling?",
+"How would you convince a customer?"
+],
+
+receptionist:[
+"Tell me about yourself.",
+"How would you greet a visitor?",
+"How would you handle multiple tasks?",
+"Why do you want this job?"
+]
+
+};
+
+let questionIndex=0;
+
+function loadQuestion(){
+
+questionIndex=0;
+
+let type=document.getElementById("jobType").value;
+
+document.getElementById("question").innerText=
+questions[type][questionIndex];
+
+document.getElementById("sample").innerText="";
+document.getElementById("answer").value="";
+
+}
+
+loadQuestion();
+
+
+function nextQuestion(){
+
+let type=document.getElementById("jobType").value;
+
+questionIndex++;
+
+if(questionIndex>=questions[type].length){
+questionIndex=0;
+}
+
+document.getElementById("question").innerText=
+questions[type][questionIndex];
+
+document.getElementById("sample").innerText="";
+document.getElementById("answer").value="";
+
+}
+
+
+function showSample(){
+
+document.getElementById("sample").innerText=
+"Sample: Give a short, confident answer based on your education, skills and experience. Keep your answer honest and relevant to the job.";
+
+}
+
+
+/* TYPING */
+
+function checkTyping(){
+
+let target=document.getElementById("typingText").innerText.trim();
+
+let input=document.getElementById("typingInput").value.trim();
+
+if(!input){
+
+document.getElementById("typingResult").innerText=
+"Please type the sentence.";
+
+return;
+
+}
+
+let correct=0;
+
+for(let i=0;i<input.length && i<target.length;i++){
+
+if(input[i]===target[i]){
+correct++;
+}
+
+}
+
+let accuracy=(correct/target.length)*100;
+
+document.getElementById("typingResult").innerText=
+"Characters: "+input.length+
+" | Accuracy: "+accuracy.toFixed(1)+"%";
+
+}
+
+
+/* JOB SCORE */
+
+function jobScore(){
+
+let score=Math.floor(Math.random()*31)+60;
+
+document.getElementById("jobScoreResult").innerText=
+"Your demo Job Readiness Score: "+score+"/100";
+
+}
+
+
+/* PAYMENT */
+
+function openPayment(){
+
+document.getElementById("paymentMessage").innerText=
+"Premium payment link will open here after you connect your verified payment-provider link.";
+
+}
+
+</script>
+
+</body>
+</html>
